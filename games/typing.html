@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Typing Speed</title>
+    <link href="../css/global.css" rel="stylesheet">
+    <style>
+        .quote-display { font-size: 1.5rem; margin-bottom: 2rem; padding: 2rem; background: var(--card-bg); border-radius: 12px; line-height: 1.8; }
+        .quote-display span { transition: color 0.1s; }
+        .correct { color: var(--success); }
+        .incorrect { color: var(--danger); text-decoration: underline; }
+        .type-input { width: 100%; padding: 1rem; font-size: 1.2rem; background: transparent; border: 2px solid #333; color: white; border-radius: 8px; outline: none; transition: border-color 0.3s; }
+        .type-input:focus { border-color: var(--accent); }
+        .results { display: flex; justify-content: center; gap: 2rem; margin-top: 1rem; font-size: 1.2rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-link">← Back to Hub</a>
+        <h1>Typing Speed Test</h1>
+        <p class="subtitle">Type the text below as fast as you can.</p>
+        
+        <div class="quote-display" id="quote"></div>
+        <input type="text" class="type-input" id="input" autocomplete="off" placeholder="Start typing here..." autofocus>
+        
+        <div class="results">
+            <div>WPM: <span id="wpm">0</span></div>
+            <div>Time: <span id="time">0</span>s</div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem;">
+            <button class="btn" onclick="initGame()">New Quote</button>
+        </div>
+    </div>
+
+    <script src="../js/audio.js"></script>
+    <script>
+        const quotes = [
+            "The quick brown fox jumps over the lazy dog.",
+            "Programming is the art of telling another human what one wants the computer to do.",
+            "A computer program does what you tell it to do, not what you want it to do."
+        ];
+        const quoteEl = document.getElementById('quote'), inputEl = document.getElementById('input');
+        const wpmEl = document.getElementById('wpm'), timeEl = document.getElementById('time');
+        
+        let currentQuote = "", startTime, timerInterval;
+
+        function initGame() {
+            currentQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            quoteEl.innerHTML = currentQuote.split('').map(char => `<span>${char}</span>`).join('');
+            inputEl.value = ''; inputEl.disabled = false; inputEl.focus();
+            clearInterval(timerInterval);
+            wpmEl.innerText = '0'; timeEl.innerText = '0';
+            startTime = null;
+            window.sfx.click();
+        }
+
+        inputEl.addEventListener('input', () => {
+            if (!startTime) {
+                startTime = new Date();
+                timerInterval = setInterval(() => {
+                    timeEl.innerText = Math.floor((new Date() - startTime) / 1000);
+                }, 1000);
+            }
+            
+            window.sfx.pop();
+            const arrayQuote = quoteEl.querySelectorAll('span');
+            const arrayValue = inputEl.value.split('');
+            let correct = true;
+
+            arrayQuote.forEach((characterSpan, i) => {
+                const character = arrayValue[i];
+                if (character == null) { characterSpan.className = ''; correct = false; }
+                else if (character === characterSpan.innerText) { characterSpan.className = 'correct'; }
+                else { characterSpan.className = 'incorrect'; correct = false; }
+            });
+
+            if (correct) {
+                clearInterval(timerInterval);
+                const timeTaken = (new Date() - startTime) / 1000 / 60; // in minutes
+                const words = currentQuote.length / 5;
+                wpmEl.innerText = Math.round(words / timeTaken);
+                inputEl.disabled = true;
+                window.sfx.success();
+            }
+        });
+        initGame();
+    </script>
+</body>
+</html>

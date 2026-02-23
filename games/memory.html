@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Memory Match</title>
+    <link href="../css/global.css" rel="stylesheet">
+    <style>
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 400px; margin: 0 auto; perspective: 1000px; }
+        .card { width: 100%; aspect-ratio: 1; position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform 0.5s; }
+        .card.flipped { transform: rotateY(180deg); }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; border-radius: 8px; background: var(--card-bg); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .card-back { transform: rotateY(180deg); background: #2a2a2f; }
+        .stats { text-align: center; margin-bottom: 1rem; font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-link">← Back to Hub</a>
+        <h1>Memory Match</h1>
+        <p class="subtitle">Find all the matching pairs.</p>
+        
+        <div class="stats">Moves: <span id="moves">0</span></div>
+        <div class="grid" id="grid"></div>
+        <div style="text-align: center; margin-top: 2rem;">
+            <button class="btn" onclick="initGame()">Restart Game</button>
+        </div>
+    </div>
+
+    <script src="../js/audio.js"></script>
+    <script>
+        const emojis = ['🚀','👽','👾','🤖','👻','🎃','🌟','🍕'];
+        let cards = [], flippedCards = [], moves = 0, matches = 0;
+        const grid = document.getElementById('grid'), movesEl = document.getElementById('moves');
+
+        function initGame() {
+            grid.innerHTML = '';
+            cards = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+            flippedCards = []; moves = 0; matches = 0; movesEl.innerText = moves;
+            
+            cards.forEach((emoji, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.index = index;
+                card.innerHTML = `
+                    <div class="card-face card-front">❓</div>
+                    <div class="card-face card-back">${emoji}</div>
+                `;
+                card.addEventListener('click', () => flipCard(card, emoji));
+                grid.appendChild(card);
+            });
+            window.sfx.click();
+        }
+
+        function flipCard(card, emoji) {
+            if (flippedCards.length === 2 || card.classList.contains('flipped')) return;
+            card.classList.add('flipped');
+            flippedCards.push({ card, emoji });
+            window.sfx.pop();
+
+            if (flippedCards.length === 2) {
+                moves++; movesEl.innerText = moves;
+                const [first, second] = flippedCards;
+                if (first.emoji === second.emoji) {
+                    matches++;
+                    flippedCards = [];
+                    window.sfx.success();
+                    if (matches === emojis.length) setTimeout(() => alert(`You won in ${moves} moves!`), 300);
+                } else {
+                    setTimeout(() => {
+                        first.card.classList.remove('flipped');
+                        second.card.classList.remove('flipped');
+                        flippedCards = [];
+                        window.sfx.fail();
+                    }, 1000);
+                }
+            }
+        }
+        initGame();
+    </script>
+</body>
+</html>

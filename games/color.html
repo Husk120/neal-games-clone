@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Color Match</title>
+    <link href="../css/global.css" rel="stylesheet">
+    <style>
+        .word-display { font-size: 4rem; font-weight: 900; text-align: center; margin: 3rem 0; letter-spacing: 2px; text-transform: uppercase; }
+        .controls { display: flex; justify-content: center; gap: 2rem; }
+        .score { text-align: center; font-size: 1.5rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-link">← Back to Hub</a>
+        <h1>Color Match</h1>
+        <p class="subtitle">Does the word match the text color?</p>
+        
+        <div class="score">Score: <span id="score">0</span></div>
+        <div class="word-display" id="word">RED</div>
+        
+        <div class="controls">
+            <button class="btn" style="background:var(--danger); width: 120px;" onclick="checkMatch(false)">No</button>
+            <button class="btn" style="background:var(--success); width: 120px;" onclick="checkMatch(true)">Yes</button>
+        </div>
+    </div>
+
+    <script src="../js/audio.js"></script>
+    <script>
+        const colors = [{name: 'RED', hex: '#ef4444'}, {name: 'BLUE', hex: '#3b82f6'}, {name: 'GREEN', hex: '#10b981'}, {name: 'YELLOW', hex: '#eab308'}];
+        let score = 0, isMatch = false;
+        const wordEl = document.getElementById('word'), scoreEl = document.getElementById('score');
+
+        function nextRound() {
+            const wordIdx = Math.floor(Math.random() * colors.length);
+            isMatch = Math.random() > 0.5;
+            const colorIdx = isMatch ? wordIdx : (wordIdx + Math.floor(Math.random() * (colors.length - 1)) + 1) % colors.length;
+            
+            wordEl.innerText = colors[wordIdx].name;
+            wordEl.style.color = colors[colorIdx].hex;
+        }
+
+        function checkMatch(answer) {
+            if (answer === isMatch) {
+                score++; scoreEl.innerText = score;
+                window.sfx.success();
+                nextRound();
+            } else {
+                score = 0; scoreEl.innerText = score;
+                window.sfx.fail();
+                wordEl.innerText = "WRONG!";
+                wordEl.style.color = 'white';
+                setTimeout(nextRound, 1000);
+            }
+        }
+        nextRound();
+    </script>
+</body>
+</html>

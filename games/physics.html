@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Physics Sandbox</title>
+    <link href="../css/global.css" rel="stylesheet">
+    <style>
+        canvas { background: var(--card-bg); display: block; margin: 0 auto; border-radius: 8px; cursor: pointer; }
+        .instructions { text-align: center; margin-top: 1rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-link">← Back to Hub</a>
+        <h1>Physics Sandbox</h1>
+        
+        <canvas id="canvas" width="600" height="400"></canvas>
+        <p class="instructions">Click anywhere in the box to spawn a block.</p>
+        <div style="text-align: center; margin-top: 1rem;">
+            <button class="btn" onclick="boxes=[]; window.sfx.click()">Clear Board</button>
+        </div>
+    </div>
+
+    <script src="../js/audio.js"></script>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let boxes = [];
+
+        class Box {
+            constructor(x, y) {
+                this.x = x; this.y = y; this.size = 30; this.vy = 0;
+                this.color = `hsl(${Math.random() * 360}, 70%, 50%)`;
+            }
+            update() {
+                this.vy += 0.5; // Gravity
+                this.y += this.vy;
+                
+                // Floor collision
+                if (this.y + this.size > canvas.height) {
+                    this.y = canvas.height - this.size;
+                    this.vy = 0;
+                }
+                
+                // Box collision (very basic AABB vertical stacking)
+                for (let other of boxes) {
+                    if (other !== this && Math.abs(this.x - other.x) < this.size) {
+                        if (this.y + this.size > other.y && this.y < other.y) {
+                            this.y = other.y - this.size;
+                            this.vy = 0;
+                        }
+                    }
+                }
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+                ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+                ctx.strokeRect(this.x, this.y, this.size, this.size);
+            }
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left - 15;
+            const y = e.clientY - rect.top - 15;
+            boxes.push(new Box(x, y));
+            window.sfx.pop();
+        });
+
+        function loop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            boxes.forEach(box => { box.update(); box.draw(); });
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>

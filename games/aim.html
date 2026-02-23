@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Aim Trainer</title>
+    <link href="../css/global.css" rel="stylesheet">
+    <style>
+        .aim-container { position: relative; width: 100%; height: 500px; background: var(--card-bg); border-radius: 12px; overflow: hidden; cursor: crosshair; }
+        .target { position: absolute; width: 40px; height: 40px; background: radial-gradient(circle, #ef4444 30%, white 35%, white 60%, #ef4444 65%); border-radius: 50%; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transform: scale(0); animation: popIn 0.2s forwards; }
+        @keyframes popIn { to { transform: scale(1); } }
+        .ui-bar { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-link">← Back to Hub</a>
+        <h1>Aim Trainer</h1>
+        <p class="subtitle">Hit 10 targets as fast as you can.</p>
+        
+        <div class="ui-bar">
+            <div>Targets Remaining: <strong id="rem">10</strong></div>
+            <div>Time: <strong id="timer">0.00</strong>s</div>
+        </div>
+        
+        <div class="aim-container" id="playArea">
+            <button class="btn" id="startBtn" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">Start Game</button>
+        </div>
+    </div>
+
+    <script src="../js/audio.js"></script>
+    <script>
+        const playArea = document.getElementById('playArea');
+        const startBtn = document.getElementById('startBtn');
+        const remDisplay = document.getElementById('rem');
+        const timerDisplay = document.getElementById('timer');
+        
+        let targetsLeft = 10;
+        let startTime;
+        let timerInterval;
+
+        startBtn.addEventListener('click', startGame);
+
+        function startGame() {
+            targetsLeft = 10;
+            remDisplay.innerText = targetsLeft;
+            startBtn.style.display = 'none';
+            startTime = Date.now();
+            window.sfx.click();
+            
+            timerInterval = setInterval(() => {
+                timerDisplay.innerText = ((Date.now() - startTime) / 1000).toFixed(2);
+            }, 50);
+            
+            spawnTarget();
+        }
+
+        function spawnTarget() {
+            const target = document.createElement('div');
+            target.className = 'target';
+            
+            const maxX = playArea.clientWidth - 50;
+            const maxY = playArea.clientHeight - 50;
+            
+            target.style.left = Math.floor(Math.random() * maxX) + 10 + 'px';
+            target.style.top = Math.floor(Math.random() * maxY) + 10 + 'px';
+            
+            target.addEventListener('mousedown', (e) => {
+                e.stopPropagation(); // Prevent clicking background
+                window.sfx.pop();
+                target.remove();
+                targetsLeft--;
+                remDisplay.innerText = targetsLeft;
+                
+                if(targetsLeft > 0) {
+                    spawnTarget();
+                } else {
+                    endGame();
+                }
+            });
+            
+            playArea.appendChild(target);
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            window.sfx.success();
+            startBtn.style.display = 'block';
+            startBtn.innerText = 'Play Again';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Number Guesser</title>
+    <link href="../css/global.css" rel="stylesheet">
+    <style>
+        .guess-box { background: var(--card-bg); padding: 3rem; border-radius: 16px; text-align: center; }
+        .big-number { font-size: 5rem; font-weight: 800; color: var(--accent); margin: 1rem 0; }
+        .controls { display: flex; justify-content: center; gap: 1rem; margin-top: 2rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-link">← Back to Hub</a>
+        <h1>Number Guesser AI</h1>
+        <p class="subtitle">Think of a number between 1 and 100. I will guess it.</p>
+        
+        <div class="guess-box">
+            <h3>Is your number:</h3>
+            <div class="big-number" id="guessDisplay">50</div>
+            <div class="controls" id="controls">
+                <button class="btn" style="background:var(--danger)" onclick="handleGuess('lower')">Lower ↓</button>
+                <button class="btn" style="background:var(--success)" onclick="handleGuess('correct')">Correct! ✓</button>
+                <button class="btn" style="background:var(--accent)" onclick="handleGuess('higher')">Higher ↑</button>
+            </div>
+            <button class="btn" id="resetBtn" style="display:none; margin-top: 2rem;" onclick="initGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script src="../js/audio.js"></script>
+    <script>
+        let min = 1, max = 100, currentGuess = 50, attempts = 0;
+        const display = document.getElementById('guessDisplay');
+        const controls = document.getElementById('controls');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function initGame() {
+            min = 1; max = 100; attempts = 0;
+            controls.style.display = 'flex'; resetBtn.style.display = 'none';
+            makeGuess();
+            window.sfx.click();
+        }
+
+        function makeGuess() {
+            currentGuess = Math.floor((min + max) / 2);
+            display.innerText = currentGuess;
+            window.sfx.pop();
+        }
+
+        function handleGuess(response) {
+            attempts++;
+            if (response === 'lower') max = currentGuess - 1;
+            if (response === 'higher') min = currentGuess + 1;
+            
+            if (response === 'correct') {
+                display.innerText = `Got it in ${attempts}!`;
+                controls.style.display = 'none';
+                resetBtn.style.display = 'inline-block';
+                window.sfx.success();
+            } else if (min > max) {
+                display.innerText = "You cheated! 😠";
+                controls.style.display = 'none';
+                resetBtn.style.display = 'inline-block';
+                window.sfx.fail();
+            } else {
+                makeGuess();
+            }
+        }
+    </script>
+</body>
+</html>

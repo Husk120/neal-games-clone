@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>2048</title>
+    <link href="../css/global.css" rel="stylesheet">
+    <style>
+        .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: #333; padding: 10px; border-radius: 8px; width: 320px; margin: 0 auto; }
+        .tile { width: 100%; aspect-ratio: 1; background: var(--card-bg); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; color: white; transition: background 0.2s; }
+        .val-2 { background: #3b3b4f; } .val-4 { background: #50506b; } .val-8 { background: var(--accent); } .val-16 { background: #6366f1; } .val-32 { background: #8b5cf6; } .val-64 { background: #d946ef; } .val-128 { background: var(--danger); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-link">← Back to Hub</a>
+        <h1>2048</h1>
+        <p class="subtitle">Use arrow keys to combine matching tiles.</p>
+        <div class="board" id="board"></div>
+        <div style="text-align: center; margin-top: 1.5rem;"><button class="btn" onclick="init()">Restart</button></div>
+    </div>
+
+    <script src="../js/audio.js"></script>
+    <script>
+        const boardEl = document.getElementById('board');
+        let grid = [];
+
+        function init() {
+            grid = [...Array(4)].map(e => Array(4).fill(0));
+            addTile(); addTile(); render(); window.sfx.click();
+        }
+
+        function addTile() {
+            let empty = [];
+            for(let r=0; r<4; r++) for(let c=0; c<4; c++) if(grid[r][c]===0) empty.push({r,c});
+            if(empty.length > 0) {
+                let pos = empty[Math.floor(Math.random() * empty.length)];
+                grid[pos.r][pos.c] = Math.random() < 0.9 ? 2 : 4;
+            }
+        }
+
+        function render() {
+            boardEl.innerHTML = '';
+            for(let r=0; r<4; r++) {
+                for(let c=0; c<4; c++) {
+                    let val = grid[r][c];
+                    let tile = document.createElement('div');
+                    tile.className = `tile ${val > 0 ? 'val-'+val : ''}`;
+                    tile.innerText = val > 0 ? val : '';
+                    boardEl.appendChild(tile);
+                }
+            }
+        }
+
+        function slide(row) {
+            let arr = row.filter(val => val);
+            for(let i=0; i<arr.length-1; i++) {
+                if(arr[i] === arr[i+1]) { arr[i] *= 2; arr[i+1] = 0; window.sfx.pop(); }
+            }
+            arr = arr.filter(val => val);
+            while(arr.length < 4) arr.push(0);
+            return arr;
+        }
+
+        window.addEventListener('keydown', e => {
+            let moved = false;
+            if(e.key === 'ArrowLeft') {
+                for(let r=0; r<4; r++) { let old = [...grid[r]]; grid[r] = slide(grid[r]); if(old.join() !== grid[r].join()) moved = true; }
+            } else if(e.key === 'ArrowRight') {
+                for(let r=0; r<4; r++) { let old = [...grid[r]]; grid[r] = slide(grid[r].reverse()).reverse(); if(old.join() !== grid[r].join()) moved = true; }
+            } else if(e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                for(let c=0; c<4; c++) {
+                    let col = [grid[0][c], grid[1][c], grid[2][c], grid[3][c]];
+                    let old = [...col];
+                    col = e.key === 'ArrowUp' ? slide(col) : slide(col.reverse()).reverse();
+                    for(let r=0; r<4; r++) grid[r][c] = col[r];
+                    if(old.join() !== col.join()) moved = true;
+                }
+            }
+            if(moved) { addTile(); render(); }
+        });
+        init();
+    </script>
+</body>
+</html>

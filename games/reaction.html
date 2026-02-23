@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reaction Time Test</title>
+    <link href="../css/global.css" rel="stylesheet">
+    <style>
+        .reaction-area { height: 400px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; cursor: pointer; transition: background-color 0.1s; background-color: var(--card-bg); user-select: none; }
+        .state-waiting { background-color: var(--danger); }
+        .state-ready { background-color: var(--success); }
+        .score-board { margin-top: 2rem; text-align: center; font-size: 1.2rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-link">← Back to Hub</a>
+        <h1>Reaction Time</h1>
+        <p class="subtitle">Click the box when it turns green.</p>
+        
+        <div id="clickArea" class="reaction-area">Click to start</div>
+        <div class="score-board">Best Time: <span id="bestTime">--</span> ms</div>
+    </div>
+
+    <script src="../js/audio.js"></script>
+    <script>
+        const area = document.getElementById('clickArea');
+        const bestTimeDisplay = document.getElementById('bestTime');
+        
+        let state = 'idle'; // idle, waiting, ready, result
+        let timeoutId;
+        let startTime;
+        let bestScore = localStorage.getItem('reactionBest') || Infinity;
+
+        if (bestScore !== Infinity) bestTimeDisplay.innerText = bestScore;
+
+        area.addEventListener('mousedown', () => {
+            if (state === 'idle' || state === 'result') {
+                startWaiting();
+            } else if (state === 'waiting') {
+                clearTimeout(timeoutId);
+                area.className = 'reaction-area';
+                area.innerText = 'Too soon! Click to try again.';
+                state = 'result';
+                window.sfx.fail();
+            } else if (state === 'ready') {
+                const reactionTime = Date.now() - startTime;
+                area.className = 'reaction-area';
+                area.innerText = `${reactionTime} ms. Click to go again.`;
+                state = 'result';
+                window.sfx.success();
+                
+                if (reactionTime < bestScore) {
+                    bestScore = reactionTime;
+                    localStorage.setItem('reactionBest', bestScore);
+                    bestTimeDisplay.innerText = bestScore;
+                }
+            }
+        });
+
+        function startWaiting() {
+            state = 'waiting';
+            area.className = 'reaction-area state-waiting';
+            area.innerText = 'Wait for green...';
+            window.sfx.click();
+            
+            const randomDelay = Math.floor(Math.random() * 3000) + 1500;
+            timeoutId = setTimeout(() => {
+                state = 'ready';
+                area.className = 'reaction-area state-ready';
+                area.innerText = 'CLICK!';
+                startTime = Date.now();
+                window.sfx.pop();
+            }, randomDelay);
+        }
+    </script>
+</body>
+</html>

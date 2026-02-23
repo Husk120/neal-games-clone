@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniGames | Neal.fun Style</title>
+    <link href="css/global.css" rel="stylesheet">
+    <style>
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .game-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+            border: 1px solid #333;
+        }
+        .game-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .game-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .game-desc { font-size: 0.9rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MiniGames</h1>
+        <p class="subtitle">10 Addictive Browser Games. No downloads. Pure JavaScript.</p>
+        
+        <div class="games-grid" id="gamesGrid">
+            </div>
+    </div>
+
+    <script src="js/audio.js"></script>
+    <script>
+        const games = [
+            { id: 'reaction', title: 'Reaction Time', desc: 'Test your reflexes.', icon: '⚡' },
+            { id: 'aim', title: 'Aim Trainer', desc: 'Hit the targets fast.', icon: '🎯' },
+            { id: 'tictactoe', title: 'Tic Tac Toe', desc: 'Beat the AI.', icon: '⭕' },
+            { id: 'memory', title: 'Memory Match', desc: 'Remember the cards.', icon: '🧠' },
+            { id: 'typing', title: 'Typing Speed', desc: 'Words per minute test.', icon: '⌨️' },
+            { id: 'guess', title: 'Number Guesser', desc: 'AI tries to guess your number.', icon: '🔢' },
+            { id: 'snake', title: 'Snake', desc: 'The classic game.', icon: '🐍' },
+            { id: '2048', title: '2048', desc: 'Combine the tiles.', icon: '🧩' },
+            { id: 'color', title: 'Color Match', desc: 'Does the text match the color?', icon: '🎨' },
+            { id: 'physics', title: 'Physics Sandbox', desc: 'Drop blocks, watch them fall.', icon: '🧱' }
+        ];
+
+        const grid = document.getElementById('gamesGrid');
+        
+        games.forEach(game => {
+            // We removed the "isImplemented" check since all games are now built!
+            grid.innerHTML += `
+                <a href="games/${game.id}.html" class="game-card" style="opacity: 1" onclick="window.sfx.click()">
+                    <div class="game-icon">${game.icon}</div>
+                    <div class="game-title">${game.title}</div>
+                    <div class="game-desc">${game.desc}</div>
+                </a>
+            `;
+        });
+    </script>
+</body>
+</html>
